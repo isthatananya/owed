@@ -1,0 +1,342 @@
+{
+ "clock": "2026-12-23",
+ "items": [
+  {
+   "id": "b19",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-01T09:30",
+   "body": "849201 is your OTP for NetBanking transaction of Rs 4500.00. Valid for 10 mins. Do not share OTP with anyone - State Bank of India.",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b01",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-02T10:15",
+   "body": "Dear SBI User, your A/C X7821 has been debited by Rs.1,250.00 on 02-Dec-26 towards UPI/P2P/9820098200@paytm/Ref 633611223344. If not done by you, call 1800111109.",
+   "label": {
+    "kind": "debit",
+    "amount": 1250,
+    "channel": "upi_p2p",
+    "ref": "633611223344",
+    "date": "2026-12-02"
+   }
+  },
+  {
+   "id": "b02",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-02T10:17",
+   "body": "UPI transaction of Rs 1,250.00 to 9820098200@paytm failed. Ref No 633611223344. Money debited will be refunded in 48 hrs if not credited.",
+   "label": {
+    "kind": "failed",
+    "amount": 1250,
+    "channel": "upi_p2p",
+    "ref": "633611223344",
+    "date": "2026-12-02"
+   }
+  },
+  {
+   "id": "b20",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-03T11:00",
+   "body": "Congratulations! Pre-approved Personal Loan of Rs 5,00,000 available for HDFC Bank A/C **4321. Click http://hdfcbk.in/pL12 or apply via NetBanking.",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b03",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-03T11:20",
+   "body": "Rs.1,250.00 credited back to your SBI A/C X7821 on 03Dec26 towards auto-reversal of UPI txn Ref 633611223344.",
+   "label": {
+    "kind": "reversal",
+    "amount": 1250,
+    "channel": "upi_p2p",
+    "ref": "633611223344",
+    "date": "2026-12-03"
+   }
+  },
+  {
+   "id": "b04",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-04T14:30",
+   "body": "ALERT: You have paid INR 450.00 from HDFC Bank A/C **4321 to Merchant SMARTBAZAAR.QR@icici on 04-12-26. Txn Ref 633622334455.",
+   "label": {
+    "kind": "debit",
+    "amount": 450,
+    "channel": "upi_merchant",
+    "ref": "633622334455",
+    "date": "2026-12-04"
+   }
+  },
+  {
+   "id": "b05",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-05T09:10",
+   "body": "INR 450.00 credited to HDFC Bank A/C **4321 on 05-12-26 towards reversal for failed UPI payment to SMARTBAZAAR.QR@icici, Ref: 633622334455.",
+   "label": {
+    "kind": "reversal",
+    "amount": 450,
+    "channel": "upi_merchant",
+    "ref": "633622334455",
+    "date": "2026-12-05"
+   }
+  },
+  {
+   "id": "b06",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-06T18:45",
+   "body": "INR 5,000.00 debited from ICICI Bank A/c XX9012 on 06-Dec-26 at ATM Cash Withdrawal attempt. Txn ID 633633445566. If cash not dispensed, refund will follow.",
+   "label": {
+    "kind": "debit",
+    "amount": 5000,
+    "channel": "atm",
+    "ref": "633633445566",
+    "date": "2026-12-06"
+   }
+  },
+  {
+   "id": "b07",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-07T12:00",
+   "body": "ICICI Bank A/c XX9012 credited with INR 5,000.00 on 07-Dec-26. Reason: Reversal of failed ATM withdrawal Ref 633633445566.",
+   "label": {
+    "kind": "reversal",
+    "amount": 5000,
+    "channel": "atm",
+    "ref": "633633445566",
+    "date": "2026-12-07"
+   }
+  },
+  {
+   "id": "b08",
+   "from": "AX-AXISBK-S",
+   "at": "2026-12-08T20:10",
+   "body": "Rs 2,300.00 debited on Axis Bank Card XX5543 at MARUTI RETAIL HYDERABAD on 08-12-2026 20:10:05. Auth Code/Ref 633644556677.",
+   "label": {
+    "kind": "debit",
+    "amount": 2300,
+    "channel": "card_pos",
+    "ref": "633644556677",
+    "date": "2026-12-08"
+   }
+  },
+  {
+   "id": "b09",
+   "from": "AX-AXISBK-S",
+   "at": "2026-12-08T20:12",
+   "body": "Transaction of Rs 2,300.00 on Axis Bank Card XX5543 failed at POS terminal. Ref: 633644556677. Amount debited will be reversed automatically.",
+   "label": {
+    "kind": "failed",
+    "amount": 2300,
+    "channel": "card_pos",
+    "ref": "633644556677",
+    "date": "2026-12-08"
+   }
+  },
+  {
+   "id": "b21",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-09T08:00",
+   "body": "eMandate Alert: Auto-debit of INR 1,299.00 scheduled on 20-Dec-26 towards NETFLIX INDIA from ICICI Bank A/C XX9012. UMN: NETFLIX99102.",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b11",
+   "from": "BZ-KOTAKB-S",
+   "at": "2026-12-10T11:05",
+   "body": "Kotak Bank: Rs. 8500.00 debited from A/C X6120 for IMPS transfer to VIRAM DEV on 10-Dec-26. UTR: 633655667788.",
+   "label": {
+    "kind": "debit",
+    "amount": 8500,
+    "channel": "imps",
+    "ref": "633655667788",
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "b12",
+   "from": "BZ-KOTAKB-S",
+   "at": "2026-12-10T11:08",
+   "body": "IMPS Outward Txn of Rs 8500.00 to VIRAM DEV failed at beneficiary bank end. RRN 633655667788. Contact support if not refunded in 3 working days.",
+   "label": {
+    "kind": "failed",
+    "amount": 8500,
+    "channel": "imps",
+    "ref": "633655667788",
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "b10",
+   "from": "AX-AXISBK-S",
+   "at": "2026-12-10T15:30",
+   "body": "Reversal of Rs 2,300.00 processed to Axis Bank Card XX5543 on 10-12-2026 for Txn Ref 633644556677.",
+   "label": {
+    "kind": "reversal",
+    "amount": 2300,
+    "channel": "card_pos",
+    "ref": "633644556677",
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "b13",
+   "from": "VK-PNBSMS-S",
+   "at": "2026-12-12T16:20",
+   "body": "PNB Alert: Rs 1,499.00 debited from Debit Card ending 3312 at AMAZON PAY INDIA on 12/12/2026. Ref: 633666778899. Payment status: FAILED at gateway.",
+   "label": {
+    "kind": "failed",
+    "amount": 1499,
+    "channel": "card_online",
+    "ref": "633666778899",
+    "date": "2026-12-12"
+   }
+  },
+  {
+   "id": "b22",
+   "from": "BZ-KOTAKB-S",
+   "at": "2026-12-14T14:15",
+   "body": "Kotak Bank: Refund of Rs. 240.00 credited to A/C X6120 from SWIGGY on 14-Dec-26. Ref: Refund #8849201.",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b14",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-14T19:00",
+   "body": "Debited Rs. 320.00 from HDFC Bank A/C **8819 on 14-DEC-26 to merchant CAFE COFFEE DAY via UPI. Ref No 633677889900.",
+   "label": {
+    "kind": "debit",
+    "amount": 320,
+    "channel": "upi_merchant",
+    "ref": "633677889900",
+    "date": "2026-12-14"
+   }
+  },
+  {
+   "id": "b15",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-14T19:02",
+   "body": "UPI transaction of Rs. 320.00 to CAFE COFFEE DAY (Ref: 633677889900) marked PENDING/FAILED. Amount debited will be updated shortly.",
+   "label": {
+    "kind": "pending",
+    "amount": 320,
+    "channel": "upi_merchant",
+    "ref": "633677889900",
+    "date": "2026-12-14"
+   }
+  },
+  {
+   "id": "b16",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-15T08:45",
+   "body": "Dear SBI User, your A/C X7821 has been debited by Rs.500.00 on 15-Dec-26 towards UPI transfer to 9123456789@paytm UPI Ref 633688990011.",
+   "label": {
+    "kind": "debit",
+    "amount": 500,
+    "channel": "upi_p2p",
+    "ref": "633688990011",
+    "date": "2026-12-15"
+   }
+  },
+  {
+   "id": "b17",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-16T13:15",
+   "body": "ICICI Bank Credit Card XX4008 used for INR 1,850.50 at RELIANCE DIGITAL MUMBAI on 16-Dec-26. Info Ref: 633699001122. Avl Lmt: INR 85,200.00.",
+   "label": {
+    "kind": "debit",
+    "amount": 1850.5,
+    "channel": "card_pos",
+    "ref": "633699001122",
+    "date": "2026-12-16"
+   }
+  },
+  {
+   "id": "b18",
+   "from": "AX-AXISBK-S",
+   "at": "2026-12-17T17:50",
+   "body": "INR 12,000.00 debited from Axis Bank A/c ending 9041 on 17-12-2026 for IMPS to ROHIT SHARMA. Ref No 633700112233.",
+   "label": {
+    "kind": "debit",
+    "amount": 12000,
+    "channel": "imps",
+    "ref": "633700112233",
+    "date": "2026-12-17"
+   }
+  },
+  {
+   "id": "b23",
+   "from": "VK-PNBSMS-S",
+   "at": "2026-12-18T10:00",
+   "body": "PNB Notice: Balance in A/C XX4491 as of 18-Dec-2026 is Rs 34,210.50. Thank you for banking with Punjab National Bank.",
+   "label": {
+    "kind": "ignore"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "SBI upi_p2p",
+   "bank": "SBI",
+   "ref": "633611223344",
+   "amount": 1250,
+   "owed": 0,
+   "why": "T+1"
+  },
+  {
+   "name": "HDFC upi_merchant",
+   "bank": "HDFC",
+   "ref": "633622334455",
+   "amount": 450,
+   "owed": 0,
+   "why": "T+5"
+  },
+  {
+   "name": "ICICI atm",
+   "bank": "ICICI",
+   "ref": "633633445566",
+   "amount": 5000,
+   "owed": 0,
+   "why": "T+5"
+  },
+  {
+   "name": "AXIS card_pos",
+   "bank": "AXIS",
+   "ref": "633644556677",
+   "amount": 2300,
+   "owed": 0,
+   "why": "T+5"
+  },
+  {
+   "name": "KOTAK imps",
+   "bank": "KOTAK",
+   "ref": "633655667788",
+   "amount": 8500,
+   "owed": 1200,
+   "why": "T+1"
+  },
+  {
+   "name": "PNB card_online",
+   "bank": "PNB",
+   "ref": "633666778899",
+   "amount": 1499,
+   "owed": 600,
+   "why": "T+5"
+  },
+  {
+   "name": "HDFC upi_merchant",
+   "bank": "HDFC",
+   "ref": "633677889900",
+   "amount": 320,
+   "owed": 400,
+   "why": "T+5"
+  }
+ ]
+}

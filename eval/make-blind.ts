@@ -14,7 +14,7 @@ Reply with JSON only:
 const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
   method: "POST", signal: AbortSignal.timeout(100_000),
   headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
-  body: JSON.stringify({ model, temperature: 1, max_tokens: 9000, reasoning: { enabled: false }, messages: [{ role: "user", content: prompt }] }),
+  body: JSON.stringify({ model, temperature: 1, max_tokens: 14000, ...(process.env.THINK ? {} : { reasoning: { enabled: false } }), messages: [{ role: "user", content: prompt }] }),
 });
 if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
 const text = ((await res.json()) as { choices: { message: { content: string } }[] }).choices[0]!.message.content;
