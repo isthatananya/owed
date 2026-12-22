@@ -4,24 +4,28 @@ import { allFlags, matchTxns } from "./match.ts";
 import type { Rulebook } from "./rules.ts";
 import type { CaseState, Flag, MatchedCase, Txn } from "./types.ts";
 
-export interface LedgerCase extends MatchedCase { id: number; state: CaseState; claim: Claim | null; allFlags: Flag[] }
+export interface LedgerCase extends MatchedCase { id: number; state: CaseState; claim: Claim | null; allFlags: Flag[]; draftedOn: string | null; recoveredPaise: number | null }
+export interface Change { id: number; event: string }
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS txns (raw_id TEXT PRIMARY KEY, received_at INTEGER NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS cases (
   id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE,
   state TEXT NOT NULL CHECK (state IN ('open','owed','drafted','recovered','closed_on_time')),
-  drafted_on TEXT, recovered_on TEXT, recovered_paise INTEGER);
+  drafted_on TEXT, back_on TEXT, recovered_on TEXT, recovered_paise INTEGER);
+CREATE TABLE IF NOT EXISTS handled (raw_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS case_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT, case_id INTEGER NOT NULL REFERENCES cases(id), on_date TEXT NOT NULL, event TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`;
 
-interface CaseRow { id: number; key: string; state: CaseState; drafted_on: string | null; recovered_on: string | null; recovered_paise: number | null }
+interface CaseRow { id: number; key: string; state: CaseState; drafted_on: string | null; back_on: string | null; recovered_on: string | null; recovered_paise: number | null }
 
 /** Parsed fields only. There is no column for message text. */
 export class Ledger {
   private db: DatabaseSync;
   private book: Rulebook;
+  /** What the last refresh() changed, for alerts. */
+  changes: Change[] = [];
 
   constructor(path: string, book: Rulebook) {
     this.db = new DatabaseSync(path);
@@ -38,6 +42,10 @@ export class Ledger {
     return this.tx(() => txns.reduce((n, t) => n + Number(put.run(t.rawId, t.receivedAt, JSON.stringify(t)).changes), 0));
   }
 
+  /** Message ids already dealt with, so the overlap between scans costs nothing. */
+  isHandled(rawId: string): boolean { return this.db.prepare("SELECT 1 FROM handled WHERE raw_id = ?").get(rawId) !== undefined; }
+  markHandled(rawId: string): void { this.db.prepare("INSERT OR IGNORE INTO handled VALUES (?)").run(rawId); }
+
   getMeta(key: string): string | null {
     return (this.db.prepare("SELECT value FROM meta WHERE key = ?").get(key) as { value: string } | undefined)?.value ?? null;
   }
@@ -50,6 +58,7 @@ export class Ledger {
   refresh(today: string): LedgerCase[] {
     const txns = (this.db.prepare("SELECT data FROM txns").all() as { data: string }[]).map((r) => JSON.parse(r.data) as Txn);
     const { cases } = matchTxns(txns);
+    this.changes = [];
     return this.tx(() => cases.map((c) => this.sync(c, today)).sort((a, b) => a.id - b.id));
   }
 
@@ -83,6 +92,10 @@ export class Ledger {
       row = this.db.prepare("SELECT * FROM cases WHERE key = ?").get(c.key) as unknown as CaseRow;
       this.log(row.id, today, "opened");
     }
+    if (c.reversalDate && c.reversalDate <= today && !row.back_on) {
+      this.db.prepare("UPDATE cases SET back_on = ? WHERE id = ?").run(c.reversalDate, row.id);
+      this.log(row.id, today, "money_back");
+    }
     const state = nextState(row, c, claim);
     if (state !== row.state) {
       const paid = state === "recovered" ? c.compensationPaise : null;
@@ -90,7 +103,8 @@ export class Ledger {
         .run(state, paid, state === "recovered" ? today : null, row.id);
       this.log(row.id, today, state);
     }
-    return { ...c, id: row.id, state, claim, allFlags: allFlags(c, claim?.daysLate ?? 0) };
+    return { ...c, id: row.id, state, claim, allFlags: allFlags(c, claim?.daysLate ?? 0),
+      draftedOn: row.drafted_on, recoveredPaise: state === "recovered" ? (row.recovered_paise ?? c.compensationPaise) : null };
   }
 
   private row(id: number): CaseRow {
@@ -100,6 +114,7 @@ export class Ledger {
   }
 
   private log(id: number, on: string, event: string): void {
+    this.changes.push({ id, event });
     this.db.prepare("INSERT INTO case_events (case_id, on_date, event) VALUES (?, ?, ?)").run(id, on, event);
   }
 

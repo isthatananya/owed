@@ -10,10 +10,13 @@ export function toPaise(text: string): number | null {
 
 /** First amount that is not a balance or a limit. */
 export function findAmount(body: string): number | null {
+  // SBI writes "debited by 500.0" with no currency sign.
+  const bare = /\b(?:debited|credited) by ([\d,]+(?:\.\d{1,2})?)(?![\d-])/i.exec(body);
+  if (bare) return toPaise(bare[1]!);
   const re = new RegExp(AMOUNT_SOURCE, "gi");
   for (const m of body.matchAll(re)) {
     const before = body.slice(Math.max(0, m.index - 22), m.index);
-    if (/(?:bal(?:ance)?|lmt|limit)\b[^a-z]*(?:is)?[^a-z]*$/i.test(before)) continue;
+    if (/(?:bal(?:ance)?|lmt|limit|avl)\b[^a-z]*(?:is)?[^a-z]*$/i.test(before)) continue;
     const paise = toPaise(m[0]);
     if (paise) return paise;
   }
@@ -32,7 +35,7 @@ export function findDate(body: string): string | null {
 export function findRef(body: string): string | null {
   const labelled = /(?:ref(?:erence)?|rrn|utr|txn\s*id|transaction\s*(?:id|number))\s*(?:no|number|id)?\s*[.:#-]*\s*(?:is\s+)?(\d{6,16})(?!\d)/i.exec(body);
   if (labelled) return labelled[1]!;
-  return /(?:upi|imps|p2a|p2m)\s*[-/: ]\s*(\d{12})(?!\d)/i.exec(body)?.[1] ?? /(?<!\d)(\d{12})(?!\d)/.exec(body)?.[1] ?? null;
+  return /(?:upi|imps|p2a|p2m)\s*[-/:]?\s*(\d{12})(?!\d)/i.exec(body)?.[1] ?? /(?<!\d)(\d{12})(?!\d)/.exec(body)?.[1] ?? null;
 }
 
 const VPA = /(?<![\w.-])([\w.-]{2,})@([a-z][a-z0-9]{1,})(?![\w.])/i;
@@ -53,7 +56,7 @@ export function maskCounterparty(cp: string | null): string | null {
   return handle ? `${masked}@${handle}` : masked;
 }
 
-const MERCHANT_VPA = /(?:^paytmqr|^paytm-|bharatpe|^q\d{6,}@|razorpay|@rzp|\.rzp@|^gpay-\d|payu|cashfree|billdesk|ccavenue|^vyapar|merchant)/i;
+const MERCHANT_VPA = /(?:qr[\w.-]*@|^paytm-|bharatpe|^q\d{6,}@|razorpay|@rzp|\.rzp@|^gpay-\d|payu|cashfree|billdesk|ccavenue|^vyapar|merchant)/i;
 
 /** Person or merchant is claimed only on positive evidence. Otherwise upi_unknown. */
 export function findChannel(body: string): Channel {

@@ -1,0 +1,19 @@
+To: Grievance Redressal Officer, {{bank}}
+Subject: Compensation due for a failed {{channel}}, reference {{ref}}
+
+Dear Sir or Madam,
+
+On {{txn_date}}, my account was debited Rs {{amount}} for a {{channel}} that failed. The reference number is {{ref}}.
+
+{{status}}
+
+RBI circular {{circular}} dated {{circular_date}} ({{para}}) required you to return this money by {{deadline}}. It sets compensation of Rs {{per_day}} for each day of delay after that. Paragraph {{suo_moto_para}} says you must credit it on your own, without waiting for a complaint from me.
+
+{{claim}}
+
+Please {{ask}} and send me written confirmation with the date of credit. If I do not get a satisfactory reply within 30 days, I will take this to the RBI Ombudsman.
+
+Yours faithfully,
+[Your name]
+[Your registered mobile number]
+[Last 4 digits of your account number]

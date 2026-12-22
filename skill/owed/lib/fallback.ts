@@ -1,5 +1,5 @@
 import { findAmount, findChannel } from "./extract.ts";
-import { buildTxn } from "./parse.ts";
+import { buildTxn, clean } from "./parse.ts";
 import { looksSecret } from "./intake.ts";
 import { redact } from "./redact.ts";
 import type { Bank, Channel, Kind, ParseResult, RawSms } from "./types.ts";
@@ -22,6 +22,7 @@ Message: ${JSON.stringify(redacted)}`;
 
 /** The model picks only the kind and channel. Amount, date and reference are read locally. */
 export async function parseWithFallback(sms: RawSms, bank: Bank, complete: Complete): Promise<ParseResult> {
+  sms = { ...sms, body: clean(sms.body) };
   if (looksSecret(sms.body)) return { status: "ignored", reason: "possible code" };
   const amountPaise = findAmount(sms.body);
   if (amountPaise === null) return { status: "ignored", reason: "no amount" };

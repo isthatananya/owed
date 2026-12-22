@@ -34,13 +34,19 @@ const EXPLAINED = new RegExp([
   String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   String.raw`[\w.-]+@[\w.-]+`,
   String.raw`https?://\S+`,
+  // Account and card endings: "A/c 1234", "Card 0000", "card ending with 1234".
   String.raw`(?:a/?c|acct|account|card)(?:\s*(?:no\.?|ending(?: with| in)?))?\s*[x*]*\d{3,6}\b`,
   String.raw`(?:ref(?:erence)?|rrn|utr|txn|transaction)\s*(?:no|number|id)?\s*[.:#-]*\s*\d{4,16}\b`,
-  String.raw`(?:call|dial|helpline)\s*(?:on\s*)?1(?:800|860)[\d -]{4,9}`,
+  String.raw`\bbal(?:ance)?\.?:?\s*[\d,]+\.\d{2}\b`,
+  // "SMS BLOCK CC 1234 to 9999999999"
+  String.raw`\bblock\w*\s+(?:[a-z]+\s+)?\d{3,4}\s+to\b`,
+  // Toll-free numbers and the 1930 cyber-crime helpline, only right after a word like "call".
+  String.raw`(?<=(?:call|dial|helpline)[^.\n]{0,60})(?:1(?:800|860)[\d ]{4,8}|1930)\b`,
 ].map((s) => `(?:${s})`).join("|"), "gi");
 
 /** True for OTPs and anything resembling one. An unexplained 4 to 8 digit number is enough. */
 export function looksSecret(body: string): boolean {
+  body = body.normalize("NFKC");
   if (SECRET_WORDS.test(body)) return true;
   return /(?<![\p{L}\d*])\d{4,8}(?![\p{L}\d])/u.test(body.replace(EXPLAINED, " ").replace(/(\d{3,4})[ -](\d{3,4})(?!\d)/g, "$1$2"));
 }

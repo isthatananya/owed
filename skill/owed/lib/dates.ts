@@ -31,13 +31,16 @@ export function today(env: Record<string, string | undefined> = process.env): st
   return istDate(ms);
 }
 
-export const DATE_SOURCE = String.raw`\d{1,2}[-/.]\d{1,2}[-/.](?:20)?\d{2}(?!\d)|\d{1,2}[- ]?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[- ,]*(?:20)?\d{2}(?!\d)`;
+export const DATE_SOURCE = String.raw`20\d{2}-\d{2}-\d{2}(?!\d)|\d{1,2}[-/.]\d{1,2}[-/.](?:20)?\d{2}(?!\d)|\d{1,2}[- ]?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[- ,]*(?:20)?\d{2}(?!\d)`;
 
 /** Parses the day-first dates Indian banks use. Returns null for impossible dates. */
 export function parseBankDate(text: string): string | null {
   let day: number, month: number, year: number;
+  const iso = /^(20\d{2})-(\d{2})-(\d{2})$/.exec(text.trim());
   const numeric = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/.exec(text.trim());
-  if (numeric) {
+  if (iso) {
+    [year, month, day] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+  } else if (numeric) {
     [day, month, year] = [Number(numeric[1]), Number(numeric[2]), Number(numeric[3])];
   } else {
     const named = /^(\d{1,2})[- ]?([a-z]{3})[a-z]*[- ,]*(\d{2,4})$/i.exec(text.trim());

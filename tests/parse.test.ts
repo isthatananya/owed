@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { looksSecret } from "../skill/owed/lib/intake.ts";
 import { parseSms } from "../skill/owed/lib/parse.ts";
 import type { Bank, Channel, Kind } from "../skill/owed/lib/types.ts";
 import { sms } from "./helpers.ts";
@@ -46,6 +47,21 @@ test("failures where no money left are not debits", () => {
   }
 });
 
+test("wording found in public samples", () => {
+  const kinds: [Bank, string, Kind | "ignored"][] = [
+    ["AXIS", "Spent INR 385 \nusing Axis Bank Credit Card no. XX1234 on 12-12-26 12:14:05 IST at \nSHOP. \nAvl limit: INR 41250.30. Not you? SMS BLOCK 1234 to +919951860002.", "debit"],
+    ["PNB", "A/c XX1234 debited with Rs.5000.00,12-12-2026 15:41:08 thru card XX9239. Bal 18450.00 CR. Block card/call 18001800/18002021-PNB", "debit"],
+    ["PNB", "Your a/c no XX1234 is debited for Rs 1000 on 12-12-26 12:00:00 and a/c XX456 credited (IMPS Ref no 634512345678).-PNB", "debit"],
+    ["SBI", "Rs.90.00 𝗌𝗉𝖾𝗇𝗍 𝗈𝗇 𝗒𝗈𝗎𝗋 𝖲𝖡𝖨 Card ending 5667 at SHOP on 12/12/26. GOI helpline for cyber fraud 1930", "debit"],
+    ["ICICI", "Your account has been debited with Rs 299.00 on 12-12-26. RRN 634512345678. Duplicate request not processed as bill already paid.", "debit"],
+  ];
+  for (const [bank, body, want] of kinds) {
+    assert.ok(!looksSecret(body), `dropped: ${body}`);
+    const r = parseSms(sms(body), bank);
+    assert.equal(r.status === "parsed" ? r.txn.kind : r.status, want, body);
+  }
+});
+
 test("noise is ignored", () => {
   for (const b of [
     "Get a pre-approved loan of Rs 5,00,000. Apply now", "Rs 499 will be auto-debited on 15-12-26 for NETFLIX mandate",
@@ -54,5 +70,5 @@ test("noise is ignored", () => {
 });
 
 test("an unknown money message goes to the fallback instead of being guessed", () => {
-  assert.equal(parseSms(sms("Your a/c XX1234 has seen a debited entry of Rs 75.00 via BBPS"), "HDFC").status, "unparsed");
+  assert.equal(parseSms(sms("Your UPI payment of Rs 75.00 did not go through"), "HDFC").status, "unparsed");
 });

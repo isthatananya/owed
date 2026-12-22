@@ -1,12 +1,11 @@
-import { BANKS } from "./banks/index.ts";
 import { istDate } from "./dates.ts";
 import { looksSecret } from "./intake.ts";
-import { findAmount, findChannel, findCounterparty, findDate, findRef, maskCounterparty, toPaise } from "./extract.ts";
+import { findAmount, findChannel, findCounterparty, findDate, findRef, maskCounterparty } from "./extract.ts";
 import type { Bank, Channel, Kind, ParseResult, RawSms, Txn } from "./types.ts";
 
 const NOISE: [RegExp, string][] = [
   [/has requested money|collect request|requested (?:rs|inr|₹)|approve the request/i, "collect request"],
-  [/will be (?:auto-?)?debited|mandate|autopay|e-?nach|standing instruction/i, "mandate notice"],
+  [/will be (?:auto-?)?debited|mandate|auto-?\s?pay|e-?nach|standing instruction/i, "mandate notice"],
   [/pre-?approved|apply now|offer|cashback|reward points|voucher|discount|\bemi\b|\bloan\b|lucky|win\b/i, "promo"],
   [/statement|minimum due|total due|bill (?:is )?(?:due|generated)/i, "statement"],
 ];
@@ -18,8 +17,17 @@ const REVERSED = /(?<!will be )(?<!shall be )(?<!to be )(?<!not )(?<!not been )(
 const NO_DEBIT = /(?:not|no amount|without being|hasn't been) (?:been |was )?debited|no money (?:was|has been) debited|insufficient (?:funds|balance)|(?:incorrect|wrong|invalid) (?:upi )?(?:pin|mpin)/i;
 const MAYBE_DEBIT = /\bif (?:the )?(?:amount |money |account )?(?:is |was |has been )?debited|debited,? if any|if any amount/i;
 
+const DEBIT_VERB = /\b(?:debited|spent|withdrawn|deducted|sent (?:rs|inr|₹)|payment successful|transaction (?:of|number \d+ for) (?:rs|inr|₹))/i;
+const CREDIT_VERB = /\b(?:credited|deposited|received (?:rs|inr|₹))/i;
+
+/** NFKC turns the styled Unicode letters some senders use into plain ones. */
+export function clean(body: string): string {
+  return body.normalize("NFKC").trim();
+}
+
 /** The kind of non-routine message, or null for an ordinary debit or credit. */
 export function classifyEvent(body: string): Exclude<Kind, "debit" | "credit"> | null {
+  if (/already paid|duplicate request/i.test(body)) return null;
   if (COMPENSATION.test(body) && /credited|paid/i.test(body)) return "compensation";
   if (REVERSED.test(body)) return "reversal";
   if (FAILED.test(body)) return "failed";
@@ -53,9 +61,9 @@ export function buildTxn(sms: RawSms, bank: Bank, f: {
 
 /** Expects a message that passed admit(). The secret check is repeated as a second lock. */
 export function parseSms(sms: RawSms, bank: Bank): ParseResult {
-  const body = sms.body.trim();
+  const body = clean(sms.body);
+  sms = { ...sms, body };
   if (looksSecret(body)) return { status: "ignored", reason: "possible code" };
-  const format = BANKS.find((b) => b.bank === bank)!;
 
   const event = classifyEvent(body);
   const amount = findAmount(body);
@@ -64,19 +72,18 @@ export function parseSms(sms: RawSms, bank: Bank): ParseResult {
     return { status: "parsed", txn: buildTxn(sms, bank, { kind: event, amountPaise: amount, channel: findChannel(body), source: "rules" }) };
   }
 
-  for (const { kind, re } of format.templates) {
-    const m = re.exec(body);
-    const paise = m && toPaise(m.groups!.amt!);
-    if (paise) {
-      return { status: "parsed", txn: buildTxn(sms, bank, { kind, amountPaise: paise, channel: findChannel(body), counterparty: m.groups!.cp?.trim() ?? null, source: "rules" }) };
-    }
-  }
-
   for (const [re, reason] of NOISE) if (re.test(body)) return { status: "ignored", reason };
   if (/\brefund(?:ed)?\b/i.test(body)) return { status: "ignored", reason: "merchant refund" };
-  // Looks like money moved, but no template knows the format: let the redacted fallback try.
-  if (/debited|credited|spent|withdrawn|\bsent\b|\btxn\b|transaction/i.test(body)) {
-    return { status: "unparsed", bank, reason: "unknown format" };
+
+  // The first money verb decides: "Acct XX1 debited for Rs 5; SHOP credited" is a debit.
+  const debit = DEBIT_VERB.exec(body)?.index ?? Infinity;
+  const credit = CREDIT_VERB.exec(body)?.index ?? Infinity;
+  if (amount !== null && debit !== credit) {
+    return { status: "parsed", txn: buildTxn(sms, bank, { kind: debit < credit ? "debit" : "credit", amountPaise: amount, channel: findChannel(body), source: "rules" }) };
+  }
+  // Mentions a payment in wording the rules do not know: let the redacted fallback try.
+  if (amount !== null && /\b(?:txn|transaction|payment|transfer|paid|upi|imps)\b/i.test(body)) {
+    return { status: "unparsed", bank, reason: "unknown wording" };
   }
   return { status: "ignored", reason: "no transaction" };
 }

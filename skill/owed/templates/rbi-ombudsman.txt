@@ -1,0 +1,22 @@
+For: RBI Ombudsman, under the Reserve Bank - Integrated Ombudsman Scheme, 2026
+File it yourself at https://cms.rbi.org.in
+
+Complaint against: {{bank}}, [your branch]
+Complaint to the bank: made on [date you sent it; Owed drafted it on {{drafted_on}}], complaint number [number]
+
+On {{txn_date}}, my account was debited Rs {{amount}} for a {{channel}} that failed. The reference number is {{ref}}.
+
+{{status}}
+
+RBI circular {{circular}} dated {{circular_date}} ({{para}}) required the bank to return this money by {{deadline}} and to pay Rs {{per_day}} for each day of delay after that. Paragraph {{suo_moto_para}} requires the bank to pay this on its own, without a claim from the customer.
+
+{{claim}}
+
+I complained to the bank. More than 30 days have passed and it has not resolved this.
+
+Relief sought: direct the bank to {{ask}}.
+
+Attach: your complaint to the bank, its acknowledgement and any reply, and the account statement showing the debit{{reversal_attachment}}.
+
+[Your name, mobile number, email and full postal address]
+[Your account number]
