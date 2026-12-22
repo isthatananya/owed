@@ -7,7 +7,7 @@ description: Failed UPI, card and ATM payments the bank must compensate under RB
 
 Owed reads bank SMS on this machine, finds failed payments, and works out the Rs 100 a day the bank owes for a late reversal. The scripts do all the reading and maths. Your job is to run the right command and relay its output.
 
-Use `exec` with exactly one of these commands. Add nothing before or after it.
+Use `exec` with exactly one of these commands. Add nothing before or after it. `{baseDir}` stands for the folder this SKILL.md is in: always write that full path in its place.
 
 | The user says | Run |
 |---|---|

@@ -1,5 +1,7 @@
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
+import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import type { Complete } from "./fallback.ts";
@@ -55,8 +57,41 @@ export function readMessages(stdout: string): RawSms[] {
 export const searchNode = (node: string): Search => async (params) =>
   readMessages(await openclaw("Reading SMS", ["nodes", "invoke", "--node", node, "--command", "sms.search", "--params", JSON.stringify({ ...params, type: 1 }), "--invoke-timeout", "60000", "--timeout", "90000", "--json"]));
 
+/** The bot token OpenClaw already holds: a file, a plain setting, or the environment. */
+function botToken(): string {
+  const state = process.env.OPENCLAW_STATE_DIR ?? join(homedir(), ".openclaw");
+  let t: { tokenFile?: unknown; botToken?: unknown } = {};
+  try { t = (JSON.parse(readFileSync(process.env.OPENCLAW_CONFIG_PATH ?? join(state, "openclaw.json"), "utf8")) as { channels?: { telegram?: typeof t } }).channels?.telegram ?? {}; } catch { /* fall through to the environment */ }
+  if (typeof t.tokenFile === "string") return readFileSync(t.tokenFile.replace(/^~(?=[\\/])/, homedir()), "utf8").trim();
+  if (typeof t.botToken === "string" && /^\d+:[\w-]+$/.test(t.botToken)) return t.botToken;
+  if (process.env.TELEGRAM_BOT_TOKEN) return process.env.TELEGRAM_BOT_TOKEN;
+  throw new Error("No Telegram bot token found in the OpenClaw settings");
+}
+
+/** Calls Telegram directly. Starting a second OpenClaw process to send one message can take minutes on a small PC. */
 export async function sendToChat(chat: string, text: string): Promise<void> {
-  await openclaw("Sending to Telegram", ["message", "send", "--channel", "telegram", "--target", chat, "--message", text]);
+  const token = botToken();
+  // Node gives each address 250 ms by default, which is too short on a slow line.
+  setDefaultAutoSelectFamilyAttemptTimeout(3000);
+  let status = "no answer";
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST", signal: AbortSignal.timeout(20_000),
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chat, text, link_preview_options: { is_disabled: true } }),
+      });
+      if (res.ok) return;
+      status = `HTTP ${res.status}`;
+      break;
+    } catch (e) {
+      // Only the code is kept: the error could carry the URL, which holds the token.
+      const code = (e as { cause?: { code?: string } }).cause?.code;
+      status = code ?? "no answer";
+      // Try again only if the connection never opened, so a draft is never sent twice.
+      if (!code || !["UND_ERR_CONNECT_TIMEOUT", "ETIMEDOUT", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH", "ENOTFOUND", "EAI_AGAIN"].includes(code)) break;
+    }
+  }
+  throw new Error(`Sending to Telegram failed: ${status}`);
 }
 
 export function openRouter(key: string, model: string): Complete {

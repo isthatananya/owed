@@ -5,5 +5,5 @@
     "erasableSyntaxOnly": true, "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true, "skipLibCheck": true, "types": ["node"]
   },
-  "include": ["skill", "tests", "eval"]
+  "include": ["skill", "tests", "eval", "demo", "setup"]
 }
