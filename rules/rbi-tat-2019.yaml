@@ -1,0 +1,23 @@
+# RBI turnaround times for failed transactions, checked against the RBI page on 2026-12-23.
+# T is the calendar date of the transaction. The circular does not define "T + n" further;
+# Owed counts calendar days.
+circular:
+  id: RBI/2019-20/67
+  number: DPSS.CO.PD No.629/02.01.014/2019-20
+  title: Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions using authorised Payment Systems
+  date: 2019-09-20
+  effective: 2019-10-15
+  url: https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11693
+  suo_moto_para: "5"
+rules:
+  - { id: upi_p2p,      label: UPI transfer to a person,       tat_days: 1, per_day_inr: 100, para: Annex 4(a) }
+  - { id: upi_merchant, label: UPI payment to a merchant,      tat_days: 5, per_day_inr: 100, para: Annex 4(b) }
+  - { id: imps,         label: IMPS transfer,                  tat_days: 1, per_day_inr: 100, para: Annex 3(a) }
+  - { id: atm,          label: ATM cash not dispensed,         tat_days: 5, per_day_inr: 100, para: Annex 1(a) }
+  - { id: card_to_card, label: Card to card transfer,          tat_days: 1, per_day_inr: 100, para: Annex 2(a) }
+  - { id: card_pos,     label: Card payment at a shop (PoS),   tat_days: 5, per_day_inr: 100, para: Annex 2(b) }
+  - { id: card_online,  label: Card payment online (CNP),      tat_days: 5, per_day_inr: 100, para: Annex 2(c) }
+  - { id: wallet_on_us, label: Wallet payment within one wallet, tat_days: 1, per_day_inr: 100, para: Annex 8(b) }
+# The SMS does not always say person or merchant. Use the longer deadline so a claim is never overstated.
+fallbacks:
+  upi_unknown: upi_merchant
