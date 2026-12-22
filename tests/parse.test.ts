@@ -95,3 +95,16 @@ test("a masked mobile number is a person; a helpline number is not a reference",
   assert.ok(p.status === "parsed");
   assert.deepEqual([p.txn.channel, p.txn.ref], ["upi_p2p", null]);
 });
+
+test("an 'if it failed' line is not a failure", () => {
+  const rows: [string, Kind][] = [
+    [`INR 5,000.00 debited from A/c XX1234 on 12-Dec-26 at ATM Cash Withdrawal. Txn ID ${R}. If cash not dispensed, refund will follow.`, "debit"],
+    [`Cash could not be dispensed at ATM. Your account was debited for Rs.10000.00. Txn ID ${R}. Amount will be reversed.`, "failed"],
+    [`UPI txn of Rs.500.00 failed. Ref ${R}. If debited, amount will be reversed.`, "failed"],
+    [`You have paid INR 450.00 from A/C **1234 to Merchant SHOP.QR@icici on 12-12-26. Txn Ref ${R}.`, "debit"],
+  ];
+  for (const [body, want] of rows) {
+    const r = parseSms(sms(body), "ICICI");
+    assert.equal(r.status === "parsed" && r.txn.kind, want, body);
+  }
+});
