@@ -72,3 +72,26 @@ test("noise is ignored", () => {
 test("an unknown money message goes to the fallback instead of being guessed", () => {
   assert.equal(parseSms(sms("Your UPI payment of Rs 75.00 did not go through"), "HDFC").status, "unparsed");
 });
+
+test("reversals worded as a credit or a refund, and failures that print no amount", () => {
+  const rows: [string, Kind | "ignored", number | null][] = [
+    [`Credit of Rs.450.00 received in A/c x1234 on 12-Dec-2026 against failed txn ${R}. Bal: Rs.9,350.00`, "reversal", 45000],
+    [`Rs 5000 credited to Ac xx1234 on 12/12/26 as refund for ATM txn ${R}. Bal Rs 20,200.`, "credit", 500000],
+    ["Rs 200.00 credited to your Ac xx1234 on 12/12/26 as refund from SHOPKART. Bal Rs 15,400.", "ignored", null],
+    [`Your transaction with ref ${R} has failed due to technical error.`, "failed", null],
+    [`Rs.300.00 debited but could not be credited to payee, txn failed. Ref ${R}`, "failed", 30000],
+    [`UPI txn of Rs.300.00 failed. Amount will be credited in 5 days. Ref ${R}`, "failed", 30000],
+    [`INR 3200.00 dr from ac xxxxx1234 at SHOP on 12/12/26. Ref:${R}. Bal: INR 12,400.50`, "debit", 320000],
+  ];
+  for (const [body, want, paise] of rows) {
+    const r = parseSms(sms(body), "ICICI");
+    assert.equal(r.status === "parsed" ? r.txn.kind : r.status, want, body);
+    if (r.status === "parsed") assert.equal(r.txn.amountPaise, paise, body);
+  }
+});
+
+test("a masked mobile number is a person; a helpline number is not a reference", () => {
+  const p = parseSms(sms("Rs 1500.00 debited from a/c XX1234 on 12-Dec-26 via UPI to 98765XXXXX. SMS BLOCK to +919951860002."), "HDFC");
+  assert.ok(p.status === "parsed");
+  assert.deepEqual([p.txn.channel, p.txn.ref], ["upi_p2p", null]);
+});

@@ -60,14 +60,15 @@ const MERCHANT_VPA = /(?:qr[\w.-]*@|^paytm-|bharatpe|^q\d{6,}@|razorpay|@rzp|\.r
 
 /** Person or merchant is claimed only on positive evidence. Otherwise upi_unknown. */
 export function findChannel(body: string): Channel {
-  if (/\batm\b|cash\s+(?:not\s+dispensed|withdraw)|cash wdl/i.test(body)) return "atm";
+  if (/\batm\b|cash\s+(?:not\s+dispensed|dispens|withdraw)|cash wdl/i.test(body)) return "atm";
   if (/card\s*(?:to|2)\s*card/i.test(body)) return "card_to_card";
   if (/\bimps\b/i.test(body)) return "imps";
   if (/\bwallet\b/i.test(body) && !/\bupi\b/i.test(body)) return "wallet_on_us";
   const vpa = VPA.exec(body)?.[0];
   if (/\bupi\b|\bvpa\b/i.test(body) || vpa) {
     if (/\bp2m\b|\bmerchant\b/i.test(body) || (vpa && MERCHANT_VPA.test(vpa))) return "upi_merchant";
-    if (/\bp2[ap]\b/i.test(body) || (vpa && /^(?:91)?[6-9]\d{9}(?:-\d)?@/.test(vpa))) return "upi_p2p";
+    // A mobile number, whole or masked like 98765XXXXX, means a person.
+    if (/\bp2[ap]\b/i.test(body) || /\bto\s+(?:91)?[6-9]\d{4}[x*]{5}(?!\w)/i.test(body) || (vpa && /^(?:91)?[6-9]\d{9}(?:-\d)?@/.test(vpa))) return "upi_p2p";
     return "upi_unknown";
   }
   if (/\bcard\b/i.test(body)) {

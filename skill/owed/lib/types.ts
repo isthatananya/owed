@@ -16,7 +16,8 @@ export interface Txn {
   kind: Kind;
   direction: "debit" | "credit";
   channel: Channel;
-  amountPaise: number;
+  /** Null only for a failure notice that names a reference but no amount. */
+  amountPaise: number | null;
   ref: string | null;
   /** Masked, e.g. "ra***@ybl". */
   counterparty: string | null;

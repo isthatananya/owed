@@ -48,7 +48,7 @@ const noise = items.filter((i) => i.label.kind === "ignore");
 console.log([
   `${items.length} messages (${real.length} transactions, ${noise.length} noise), ${cases.length} failed payments, clock ${clock}`,
   "", "| Field | Correct |", "|---|---|",
-  field("kind", (t, l) => t.kind === l.kind), field("amount", (t, l) => t.amountPaise === Math.round(l.amount! * 100)),
+  field("kind", (t, l) => t.kind === l.kind), field("amount", (t, l) => t.amountPaise === (l.amount === undefined ? null : Math.round(l.amount * 100))),
   field("channel", (t, l) => t.channel === l.channel), field("reference", (t, l) => t.ref === l.ref), field("date", (t, l) => t.txnDate === l.date),
   "", "| Outcome | Result |", "|---|---|",
   `| noise ignored | ${pct(noise.filter((i) => !got.get(i.id)).length, noise.length)} |`,

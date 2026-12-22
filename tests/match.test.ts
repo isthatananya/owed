@@ -69,3 +69,14 @@ test("the more specific channel wins, whatever the order", () => {
 });
 
 test("banks are kept apart", () => none(txn("debit", D), txn("failed", D, { bank: "SBI" })));
+
+test("a failure with no amount takes it from the debit with the same reference, or is dropped", () => {
+  const bare = () => txn("failed", D, { amountPaise: null, saysDebited: true });
+  assert.equal(one(txn("debit", D), bare()).amountPaise, 50000);
+  none(bare());
+});
+
+test("a refund credit closes only the failed payment it names", () => {
+  assert.equal(one(txn("debit", D), txn("failed", D), txn("credit", "2026-12-04")).reversalDate, "2026-12-04");
+  assert.equal(one(txn("debit", D), txn("failed", D), txn("credit", "2026-12-04", { ref: "634599999999" })).reversalDate, null);
+});

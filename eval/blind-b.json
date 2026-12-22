@@ -1,0 +1,347 @@
+{
+ "clock": "2026-12-23",
+ "items": [
+  {
+   "id": "b17",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-02T10:00",
+   "body": "UPI txn successful: Rs 500 to 9876543210@upi on 02-Dec-2026. Ref No: 890123456789",
+   "label": {
+    "kind": "debit",
+    "amount": 500,
+    "channel": "upi_p2p",
+    "ref": "890123456789",
+    "date": "2026-12-02"
+   }
+  },
+  {
+   "id": "b06",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-03T11:00",
+   "body": "IMPS debit: Rs 5000 on 03-Dec-2026. Ref No: 345678901234",
+   "label": {
+    "kind": "debit",
+    "amount": 5000,
+    "channel": "imps",
+    "ref": "345678901234",
+    "date": "2026-12-03"
+   }
+  },
+  {
+   "id": "b07",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-03T11:01",
+   "body": "IMPS txn failed: Rs 5000, 03-Dec-2026. Ref No: 345678901234",
+   "label": {
+    "kind": "failed",
+    "amount": 5000,
+    "channel": "imps",
+    "ref": "345678901234",
+    "date": "2026-12-03"
+   }
+  },
+  {
+   "id": "b20",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-04T14:00",
+   "body": "OTP for txn: 123456. Do not share.",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b08",
+   "from": "VM-SBIUPI-S",
+   "at": "2026-12-05T09:00",
+   "body": "Rs 5000 credited back on 05-Dec-2026. Ref No: 345678901234",
+   "label": {
+    "kind": "reversal",
+    "amount": 5000,
+    "channel": "imps",
+    "ref": "345678901234",
+    "date": "2026-12-05"
+   }
+  },
+  {
+   "id": "b01",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-05T14:30",
+   "body": "Debited Rs 1000 to 9876543210@upi on 05-Dec-2026. Ref No: 123456789012",
+   "label": {
+    "kind": "debit",
+    "amount": 1000,
+    "channel": "upi_p2p",
+    "ref": "123456789012",
+    "date": "2026-12-05"
+   }
+  },
+  {
+   "id": "b02",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-05T14:31",
+   "body": "UPI txn failed: 9876543210@upi, Rs 1000, 05-Dec-2026 14:30, Ref No: 123456789012",
+   "label": {
+    "kind": "failed",
+    "amount": 1000,
+    "channel": "upi_p2p",
+    "ref": "123456789012",
+    "date": "2026-12-05"
+   }
+  },
+  {
+   "id": "b21",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-06T11:00",
+   "body": "Loan offer: Get Rs 2 lakh personal loan. Reply YES to apply.",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b03",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-07T10:00",
+   "body": "Rs 1000 credited back on 07-Dec-2026 due to failed txn. Ref No: 123456789012",
+   "label": {
+    "kind": "reversal",
+    "amount": 1000,
+    "channel": "upi_p2p",
+    "ref": "123456789012",
+    "date": "2026-12-07"
+   }
+  },
+  {
+   "id": "b13",
+   "from": "VK-PNBSMS-S",
+   "at": "2026-12-08T18:00",
+   "body": "Card txn: Rs 1200 debited on 08-Dec-2026 at merchant. Ref No: 678901234567",
+   "label": {
+    "kind": "debit",
+    "amount": 1200,
+    "channel": "card_pos",
+    "ref": "678901234567",
+    "date": "2026-12-08"
+   }
+  },
+  {
+   "id": "b14",
+   "from": "VK-PNBSMS-S",
+   "at": "2026-12-08T18:01",
+   "body": "Txn failed at POS: Rs 1200, 08-Dec-2026. Ref No: 678901234567",
+   "label": {
+    "kind": "failed",
+    "amount": 1200,
+    "channel": "card_pos",
+    "ref": "678901234567",
+    "date": "2026-12-08"
+   }
+  },
+  {
+   "id": "b22",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-09T10:00",
+   "body": "Mandate created: Rs 1000 to XYZ Corp on 09-Dec-2026. Ref No: 345678901234",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b04",
+   "from": "AX-AXISBK-S",
+   "at": "2026-12-10T12:00",
+   "body": "Card txn alert: Rs 2500 debited on 10-Dec-2026. Ref No: 234567890123",
+   "label": {
+    "kind": "debit",
+    "amount": 2500,
+    "channel": "card_online",
+    "ref": "234567890123",
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "b05",
+   "from": "AX-AXISBK-S",
+   "at": "2026-12-10T12:01",
+   "body": "Txn failed: Rs 2500, online purchase, 10-Dec-2026. Ref No: 234567890123",
+   "label": {
+    "kind": "failed",
+    "amount": 2500,
+    "channel": "card_online",
+    "ref": "234567890123",
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "b23",
+   "from": "BZ-KOTAKB-S",
+   "at": "2026-12-11T09:00",
+   "body": "Refund credited: Rs 500 from merchant on 11-Dec-2026. Ref No: 456789012345",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b09",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-12T15:00",
+   "body": "UPI payment failed to merchant QR: Rs 800, 12-Dec-2026. Ref No: 456789012345",
+   "label": {
+    "kind": "failed",
+    "amount": 800,
+    "channel": "upi_merchant",
+    "ref": "456789012345",
+    "date": "2026-12-12"
+   }
+  },
+  {
+   "id": "b24",
+   "from": "VK-PNBSMS-S",
+   "at": "2026-12-13T17:00",
+   "body": "Balance alert: Rs 10000 available in your account as on 13-Dec-2026.",
+   "label": {
+    "kind": "ignore"
+   }
+  },
+  {
+   "id": "b18",
+   "from": "AD-HDFCBK-S",
+   "at": "2026-12-14T13:00",
+   "body": "Card txn successful: Rs 1500 debited on 14-Dec-2026. Ref No: 901234567890",
+   "label": {
+    "kind": "debit",
+    "amount": 1500,
+    "channel": "card_online",
+    "ref": "901234567890",
+    "date": "2026-12-14"
+   }
+  },
+  {
+   "id": "b10",
+   "from": "BZ-KOTAKB-S",
+   "at": "2026-12-15T20:00",
+   "body": "ATM withdrawal attempted: Rs 2000 on 15-Dec-2026. Ref No: 567890123456",
+   "label": {
+    "kind": "debit",
+    "amount": 2000,
+    "channel": "atm",
+    "ref": "567890123456",
+    "date": "2026-12-15"
+   }
+  },
+  {
+   "id": "b11",
+   "from": "BZ-KOTAKB-S",
+   "at": "2026-12-15T20:01",
+   "body": "ATM txn failed: Rs 2000, 15-Dec-2026. Ref No: 567890123456",
+   "label": {
+    "kind": "failed",
+    "amount": 2000,
+    "channel": "atm",
+    "ref": "567890123456",
+    "date": "2026-12-15"
+   }
+  },
+  {
+   "id": "b19",
+   "from": "AX-AXISBK-S",
+   "at": "2026-12-16T12:00",
+   "body": "IMPS txn successful: Rs 7000 on 16-Dec-2026. Ref No: 012345678901",
+   "label": {
+    "kind": "debit",
+    "amount": 7000,
+    "channel": "imps",
+    "ref": "012345678901",
+    "date": "2026-12-16"
+   }
+  },
+  {
+   "id": "b12",
+   "from": "BZ-KOTAKB-S",
+   "at": "2026-12-17T10:00",
+   "body": "Rs 2000 credited back on 17-Dec-2026. Ref No: 567890123456",
+   "label": {
+    "kind": "reversal",
+    "amount": 2000,
+    "channel": "atm",
+    "ref": "567890123456",
+    "date": "2026-12-17"
+   }
+  },
+  {
+   "id": "b15",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-18T16:00",
+   "body": "UPI txn debited: Rs 300 to 9876543210@upi on 18-Dec-2026. Ref No: 789012345678",
+   "label": {
+    "kind": "debit",
+    "amount": 300,
+    "channel": "upi_p2p",
+    "ref": "789012345678",
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "id": "b16",
+   "from": "JD-ICICIT-S",
+   "at": "2026-12-18T16:01",
+   "body": "UPI txn failed: 9876543210@upi, Rs 300, 18-Dec-2026. Ref No: 789012345678",
+   "label": {
+    "kind": "failed",
+    "amount": 300,
+    "channel": "upi_p2p",
+    "ref": "789012345678",
+    "date": "2026-12-18"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "ICICI upi_p2p",
+   "bank": "ICICI",
+   "ref": "123456789012",
+   "amount": 1000,
+   "owed": 100,
+   "why": "T+1"
+  },
+  {
+   "name": "AXIS card_online",
+   "bank": "AXIS",
+   "ref": "234567890123",
+   "amount": 2500,
+   "owed": 800,
+   "why": "T+5"
+  },
+  {
+   "name": "SBI imps",
+   "bank": "SBI",
+   "ref": "345678901234",
+   "amount": 5000,
+   "owed": 100,
+   "why": "T+1"
+  },
+  {
+   "name": "KOTAK atm",
+   "bank": "KOTAK",
+   "ref": "567890123456",
+   "amount": 2000,
+   "owed": 0,
+   "why": "T+5"
+  },
+  {
+   "name": "PNB card_pos",
+   "bank": "PNB",
+   "ref": "678901234567",
+   "amount": 1200,
+   "owed": 1000,
+   "why": "T+5"
+  },
+  {
+   "name": "ICICI upi_p2p",
+   "bank": "ICICI",
+   "ref": "789012345678",
+   "amount": 300,
+   "owed": 400,
+   "why": "T+1"
+  }
+ ]
+}

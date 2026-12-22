@@ -1,0 +1,236 @@
+{
+ "stories": [
+  {
+   "bank": "ICICI",
+   "channel": "upi_p2p",
+   "failed": true,
+   "amount": 1000,
+   "ref": "123456789012",
+   "date": "2026-12-05",
+   "reversed_on": "2026-12-07",
+   "messages": [
+    {
+     "at": "2026-12-05T14:30",
+     "kind": "debit",
+     "body": "Debited Rs 1000 to 9876543210@upi on 05-Dec-2026. Ref No: 123456789012"
+    },
+    {
+     "at": "2026-12-05T14:31",
+     "kind": "failed",
+     "body": "UPI txn failed: 9876543210@upi, Rs 1000, 05-Dec-2026 14:30, Ref No: 123456789012"
+    },
+    {
+     "at": "2026-12-07T10:00",
+     "kind": "reversal",
+     "body": "Rs 1000 credited back on 07-Dec-2026 due to failed txn. Ref No: 123456789012"
+    }
+   ]
+  },
+  {
+   "bank": "Axis",
+   "channel": "card_online",
+   "failed": true,
+   "amount": 2500,
+   "ref": "234567890123",
+   "date": "2026-12-10",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-10T12:00",
+     "kind": "debit",
+     "body": "Card txn alert: Rs 2500 debited on 10-Dec-2026. Ref No: 234567890123"
+    },
+    {
+     "at": "2026-12-10T12:01",
+     "kind": "failed",
+     "body": "Txn failed: Rs 2500, online purchase, 10-Dec-2026. Ref No: 234567890123"
+    }
+   ]
+  },
+  {
+   "bank": "SBI",
+   "channel": "imps",
+   "failed": true,
+   "amount": 5000,
+   "ref": "345678901234",
+   "date": "2026-12-03",
+   "reversed_on": "2026-12-05",
+   "messages": [
+    {
+     "at": "2026-12-03T11:00",
+     "kind": "debit",
+     "body": "IMPS debit: Rs 5000 on 03-Dec-2026. Ref No: 345678901234"
+    },
+    {
+     "at": "2026-12-03T11:01",
+     "kind": "failed",
+     "body": "IMPS txn failed: Rs 5000, 03-Dec-2026. Ref No: 345678901234"
+    },
+    {
+     "at": "2026-12-05T09:00",
+     "kind": "reversal",
+     "body": "Rs 5000 credited back on 05-Dec-2026. Ref No: 345678901234"
+    }
+   ]
+  },
+  {
+   "bank": "HDFC",
+   "channel": "upi_merchant",
+   "failed": true,
+   "amount": 800,
+   "ref": "456789012345",
+   "date": "2026-12-12",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-12T15:00",
+     "kind": "failed",
+     "body": "UPI payment failed to merchant QR: Rs 800, 12-Dec-2026. Ref No: 456789012345"
+    }
+   ]
+  },
+  {
+   "bank": "Kotak",
+   "channel": "atm",
+   "failed": true,
+   "amount": 2000,
+   "ref": "567890123456",
+   "date": "2026-12-15",
+   "reversed_on": "2026-12-17",
+   "messages": [
+    {
+     "at": "2026-12-15T20:00",
+     "kind": "debit",
+     "body": "ATM withdrawal attempted: Rs 2000 on 15-Dec-2026. Ref No: 567890123456"
+    },
+    {
+     "at": "2026-12-15T20:01",
+     "kind": "failed",
+     "body": "ATM txn failed: Rs 2000, 15-Dec-2026. Ref No: 567890123456"
+    },
+    {
+     "at": "2026-12-17T10:00",
+     "kind": "reversal",
+     "body": "Rs 2000 credited back on 17-Dec-2026. Ref No: 567890123456"
+    }
+   ]
+  },
+  {
+   "bank": "PNB",
+   "channel": "card_pos",
+   "failed": true,
+   "amount": 1200,
+   "ref": "678901234567",
+   "date": "2026-12-08",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-08T18:00",
+     "kind": "debit",
+     "body": "Card txn: Rs 1200 debited on 08-Dec-2026 at merchant. Ref No: 678901234567"
+    },
+    {
+     "at": "2026-12-08T18:01",
+     "kind": "failed",
+     "body": "Txn failed at POS: Rs 1200, 08-Dec-2026. Ref No: 678901234567"
+    }
+   ]
+  },
+  {
+   "bank": "ICICI",
+   "channel": "upi_p2p",
+   "failed": true,
+   "amount": 300,
+   "ref": "789012345678",
+   "date": "2026-12-18",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-18T16:00",
+     "kind": "debit",
+     "body": "UPI txn debited: Rs 300 to 9876543210@upi on 18-Dec-2026. Ref No: 789012345678"
+    },
+    {
+     "at": "2026-12-18T16:01",
+     "kind": "failed",
+     "body": "UPI txn failed: 9876543210@upi, Rs 300, 18-Dec-2026. Ref No: 789012345678"
+    }
+   ]
+  },
+  {
+   "bank": "SBI",
+   "channel": "upi_p2p",
+   "failed": false,
+   "amount": 500,
+   "ref": "890123456789",
+   "date": "2026-12-02",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-02T10:00",
+     "kind": "debit",
+     "body": "UPI txn successful: Rs 500 to 9876543210@upi on 02-Dec-2026. Ref No: 890123456789"
+    }
+   ]
+  },
+  {
+   "bank": "HDFC",
+   "channel": "card_online",
+   "failed": false,
+   "amount": 1500,
+   "ref": "901234567890",
+   "date": "2026-12-14",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-14T13:00",
+     "kind": "debit",
+     "body": "Card txn successful: Rs 1500 debited on 14-Dec-2026. Ref No: 901234567890"
+    }
+   ]
+  },
+  {
+   "bank": "Axis",
+   "channel": "imps",
+   "failed": false,
+   "amount": 7000,
+   "ref": "012345678901",
+   "date": "2026-12-16",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-16T12:00",
+     "kind": "debit",
+     "body": "IMPS txn successful: Rs 7000 on 16-Dec-2026. Ref No: 012345678901"
+    }
+   ]
+  }
+ ],
+ "noise": [
+  {
+   "bank": "SBI",
+   "at": "2026-12-04T14:00",
+   "body": "OTP for txn: 123456. Do not share."
+  },
+  {
+   "bank": "ICICI",
+   "at": "2026-12-06T11:00",
+   "body": "Loan offer: Get Rs 2 lakh personal loan. Reply YES to apply."
+  },
+  {
+   "bank": "HDFC",
+   "at": "2026-12-09T10:00",
+   "body": "Mandate created: Rs 1000 to XYZ Corp on 09-Dec-2026. Ref No: 345678901234"
+  },
+  {
+   "bank": "Kotak",
+   "at": "2026-12-11T09:00",
+   "body": "Refund credited: Rs 500 from merchant on 11-Dec-2026. Ref No: 456789012345"
+  },
+  {
+   "bank": "PNB",
+   "at": "2026-12-13T17:00",
+   "body": "Balance alert: Rs 10000 available in your account as on 13-Dec-2026."
+  }
+ ]
+}

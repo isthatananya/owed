@@ -11,14 +11,14 @@ const NOISE: [RegExp, string][] = [
 ];
 
 const COMPENSATION = /compensation|penalty (?:credit|for delay)|tat (?:compensation|penalty)/i;
-const FAILED = /\bfail(?:ed|ure)\b|unsuccessful|\bdeclined\b|not (?:be )?(?:completed|processed|successful)|could not be (?:completed|processed)|timed?[ -]?out|cash not dispensed|not dispensed/i;
+const FAILED = /\bfail(?:ed|ure|s)?\b|unsuccessful|\bdeclined\b|not (?:be )?(?:completed|processed|successful)|could not be (?:completed|processed)|timed?[ -]?out|not dispensed/i;
 const PENDING = /\bpending\b|under process|being processed|awaiting confirmation|deemed/i;
 const REVERSED = /(?<!will be )(?<!shall be )(?<!to be )(?<!not )(?<!not been )(?<!get )(?<!if )\b(?:reversed|credited back|returned to)\b|\breversal (?:of|for|credited)\b/i;
 const NO_DEBIT = /(?:not|no amount|without being|hasn't been) (?:been |was )?debited|no money (?:was|has been) debited|insufficient (?:funds|balance)|(?:incorrect|wrong|invalid) (?:upi )?(?:pin|mpin)/i;
 const MAYBE_DEBIT = /\bif (?:the )?(?:amount |money |account )?(?:is |was |has been )?debited|debited,? if any|if any amount/i;
 
-const DEBIT_VERB = /\b(?:debited|spent|withdrawn|deducted|sent (?:rs|inr|₹)|payment successful|transaction (?:of|number \d+ for) (?:rs|inr|₹))/i;
-const CREDIT_VERB = /\b(?:credited|deposited|received (?:rs|inr|₹))/i;
+const DEBIT_VERB = /\b(?:debited|debit:|dr\.? from|withdrawal|spent|withdrawn|deducted|sent (?:rs|inr|₹)|(?:payment|txn|transaction) successful|transaction (?:of|number \d+ for) (?:rs|inr|₹))/i;
+const CREDIT_VERB = /\b(?:credited|credit of|cr\.? to|deposited|received (?:rs|inr|₹))/i;
 
 /** NFKC turns the styled Unicode letters some senders use into plain ones. */
 export function clean(body: string): string {
@@ -30,9 +30,19 @@ export function classifyEvent(body: string): Exclude<Kind, "debit" | "credit"> |
   if (/already paid|duplicate request/i.test(body)) return null;
   if (COMPENSATION.test(body) && /credited|paid/i.test(body)) return "compensation";
   if (REVERSED.test(body)) return "reversal";
+  // "Credit of Rs 450 received against failed txn": the money is already in, whatever word is used.
+  if (creditedForFailure(body)) return "reversal";
   if (FAILED.test(body)) return "failed";
   if (PENDING.test(body)) return "pending";
   return null;
+}
+
+function creditedForFailure(body: string): boolean {
+  const credit = CREDIT_VERB.exec(body);
+  if (!credit || /(?:will|shall|to|if|not|not been) (?:be |get )?$/i.test(body.slice(0, credit.index))) return false;
+  // "Rs 500 debited, could not be credited": a debit verb first means this is the failure itself.
+  if ((DEBIT_VERB.exec(body)?.index ?? Infinity) < credit.index) return false;
+  return /\b(?:failed|unsuccessful|declined|reversal|not dispensed)\b/i.test(body);
 }
 
 /** True only when a failure message states, without an "if", that money left the account. */
@@ -41,7 +51,7 @@ export function saysDebited(body: string): boolean {
 }
 
 export function buildTxn(sms: RawSms, bank: Bank, f: {
-  kind: Kind; amountPaise: number; channel: Channel; counterparty?: string | null; source: Txn["source"];
+  kind: Kind; amountPaise: number | null; channel: Channel; counterparty?: string | null; source: Txn["source"];
 }): Txn {
   const fromText = findDate(sms.body);
   const received = istDate(sms.date);
@@ -68,12 +78,18 @@ export function parseSms(sms: RawSms, bank: Bank): ParseResult {
   const event = classifyEvent(body);
   const amount = findAmount(body);
   if (event) {
-    if (amount === null) return { status: "unparsed", bank, reason: `${event} message without an amount` };
+    const usable = amount !== null || ((event === "failed" || event === "pending") && findRef(body) !== null);
+    if (!usable) return { status: "unparsed", bank, reason: `${event} message without an amount` };
     return { status: "parsed", txn: buildTxn(sms, bank, { kind: event, amountPaise: amount, channel: findChannel(body), source: "rules" }) };
   }
 
   for (const [re, reason] of NOISE) if (re.test(body)) return { status: "ignored", reason };
-  if (/\brefund(?:ed)?\b/i.test(body)) return { status: "ignored", reason: "merchant refund" };
+  if (/\brefund(?:ed)?\b/i.test(body)) {
+    // Some banks call a reversal a refund. With a reference it goes on as a plain credit, which the matcher
+    // accepts only when that reference is a known failed payment.
+    if (amount === null || !CREDIT_VERB.test(body) || !findRef(body)) return { status: "ignored", reason: "merchant refund" };
+    return { status: "parsed", txn: buildTxn(sms, bank, { kind: "credit", amountPaise: amount, channel: findChannel(body), source: "rules" }) };
+  }
 
   // The first money verb decides: "Acct XX1 debited for Rs 5; SHOP credited" is a debit.
   const debit = DEBIT_VERB.exec(body)?.index ?? Infinity;

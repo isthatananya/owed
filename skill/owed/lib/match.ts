@@ -13,7 +13,10 @@ export interface MatchResult {
   unmatched: Txn[];
 }
 
-interface Draft { case: MatchedCase; events: Txn[]; credits: Txn[]; moneyLeft: boolean; failed: boolean }
+/** A message with an amount. Everything except a bare failure notice. */
+type Sized = Txn & { amountPaise: number };
+
+interface Draft { case: MatchedCase; events: Txn[]; credits: Sized[]; moneyLeft: boolean; failed: boolean }
 
 const sameRef = (a: { ref: string | null; bank: string }, b: { ref: string | null; bank: string }) =>
   a.ref !== null && a.ref === b.ref && a.bank === b.bank;
@@ -22,7 +25,7 @@ function specificity(c: Channel): number {
   return c === "unknown" ? 0 : c === "upi_unknown" ? 1 : 2;
 }
 
-function newDraft(t: Txn): Draft {
+function newDraft(t: Sized): Draft {
   return {
     case: {
       key: t.ref ? `${t.bank}:${t.ref}` : `${t.bank}:${t.rawId}`,
@@ -44,7 +47,7 @@ function attach(d: Draft, t: Txn): void {
     d.moneyLeft ||= t.saysDebited;
     d.failed ||= t.kind !== "debit";
     // The debit message is the best witness for the transaction date and amount.
-    if (t.kind === "debit") { c.txnDate = t.txnDate; c.amountPaise = t.amountPaise; }
+    if (t.kind === "debit") { c.txnDate = t.txnDate; c.amountPaise = t.amountPaise!; }
   }
 }
 
@@ -68,8 +71,9 @@ export function matchTxns(input: Txn[]): MatchResult {
   const drafts: Draft[] = [];
   const unmatched: Txn[] = [];
   const is = (...kinds: Txn["kind"][]) => txns.filter((t) => kinds.includes(t.kind));
+  const sized = (...kinds: Txn["kind"][]) => is(...kinds).filter((t): t is Sized => t.amountPaise !== null);
 
-  for (const t of is("debit")) {
+  for (const t of sized("debit")) {
     const twin = drafts.find((d) => sameRef(d.case, t));
     if (twin) {
       twin.case.txnIds.push(t.rawId);
@@ -89,11 +93,16 @@ export function matchTxns(input: Txn[]): MatchResult {
         && (x.case.ref === null || t.ref === null) && Math.abs(daysBetween(x.case.txnDate, t.txnDate)) <= FAILURE_WINDOW_DAYS);
       if (near.length === 1) d = near[0];
     }
-    if (!d) { d = newDraft(t); drafts.push(d); }
+    if (!d) {
+      // No amount and no debit with this reference: nothing to claim on.
+      if (t.amountPaise === null) continue;
+      d = newDraft(t as Sized);
+      drafts.push(d);
+    }
     attach(d, t);
   }
 
-  for (const t of is("reversal", "credit")) {
+  for (const t of sized("reversal", "credit")) {
     // A plain credit counts only on a payment already known to have failed. Otherwise a transfer
     // between two accounts at one bank, which shares a reference, would look like a failure.
     let d = drafts.find((x) => sameRef(x.case, t) && (t.kind === "reversal" || x.failed));
@@ -113,7 +122,7 @@ export function matchTxns(input: Txn[]): MatchResult {
     if (specificity(t.channel) > specificity(d.case.channel)) d.case.channel = t.channel;
   }
 
-  for (const t of is("compensation")) {
+  for (const t of sized("compensation")) {
     let d = drafts.find((x) => x.failed && sameRef(x.case, t));
     if (!d && t.ref === null) {
       const candidates = drafts.filter((x) => x.failed && x.moneyLeft && x.case.bank === t.bank);
@@ -140,7 +149,7 @@ export function matchTxns(input: Txn[]): MatchResult {
  * after the transaction, so a late SMS never adds days. If the message prints only the original
  * transaction date, the arrival date is used.
  */
-function creditDate(credits: Txn[], c: MatchedCase): string {
+function creditDate(credits: Sized[], c: MatchedCase): string {
   let sum = 0;
   for (const t of credits) {
     sum += t.amountPaise;

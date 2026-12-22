@@ -1,0 +1,231 @@
+{
+ "stories": [
+  {
+   "bank": "HDFC",
+   "channel": "upi_p2p",
+   "failed": true,
+   "amount": 1500,
+   "ref": "400192837465",
+   "date": "2026-12-02",
+   "reversed_on": "2026-12-04",
+   "messages": [
+    {
+     "at": "2026-12-02T10:15",
+     "kind": "debit",
+     "body": "Rs 1500.00 debited from a/c XX9982 on 02-Dec-26 at 10:15 hrs via UPI to 98765XXXXX. Ref: 400192837465. Avl Bal: Rs 24,500.12."
+    },
+    {
+     "at": "2026-12-02T10:16",
+     "kind": "failed",
+     "body": "Transaction failed for Ref 400192837465. Amount will be reversed within 5-7 working days if already debited."
+    },
+    {
+     "at": "2026-12-04T14:30",
+     "kind": "reversal",
+     "body": "Rs 1500.00 credited to a/c XX9982 on 04-Dec-26 towards reversal of failed txn ref 400192837465. Avl Bal: Rs 26,000.12."
+    }
+   ]
+  },
+  {
+   "bank": "SBI",
+   "channel": "card_pos",
+   "failed": true,
+   "amount": 3200,
+   "ref": "882910384756",
+   "date": "2026-12-05",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-05T18:45",
+     "kind": "debit",
+     "body": "INR 3200.00 dr from ac xxxxx4421 at BIG BAZAAR DELHI on 05/12/26 18:45. Ref:882910384756. Bal: INR 12,400.50"
+    }
+   ]
+  },
+  {
+   "bank": "ICICI",
+   "channel": "upi_merchant",
+   "failed": true,
+   "amount": 450,
+   "ref": "339281746502",
+   "date": "2026-12-07",
+   "reversed_on": "2026-12-08",
+   "messages": [
+    {
+     "at": "2026-12-07T09:20",
+     "kind": "debit",
+     "body": "Debited Rs.450.00 from A/c x8821 for UPI payment to QR-MERCHANT-ID-992 on 07-Dec-2026. Ref No: 339281746502. Balance: Rs.8,900.00"
+    },
+    {
+     "at": "2026-12-07T09:21",
+     "kind": "failed",
+     "body": "Your transaction with ref 339281746502 has failed due to technical error. Initiated auto-reversal."
+    },
+    {
+     "at": "2026-12-08T11:00",
+     "kind": "reversal",
+     "body": "Credit of Rs.450.00 received in A/c x8821 on 08-Dec-2026 against failed txn 339281746502. Bal: Rs.9,350.00"
+    }
+   ]
+  },
+  {
+   "bank": "Axis",
+   "channel": "imps",
+   "failed": true,
+   "amount": 10000,
+   "ref": "556473829100",
+   "date": "2026-12-10",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-10T16:05",
+     "kind": "debit",
+     "body": "A/c X1029 is debited with INR 10,000.00 on 10-Dec-26 thru IMPS to Rahul Kumar (AXIS000123). Ref: 556473829100. Bal: INR 45,200.00"
+    }
+   ]
+  },
+  {
+   "bank": "Kotak",
+   "channel": "atm",
+   "failed": true,
+   "amount": 5000,
+   "ref": "771829304561",
+   "date": "2026-12-12",
+   "reversed_on": "2026-12-13",
+   "messages": [
+    {
+     "at": "2026-12-12T20:10",
+     "kind": "debit",
+     "body": "Rs 5000 debited from Ac xx7734 at ATM ID KORAMANGALA_02 on 12/12/26 20:10. Ref 771829304561. Bal Rs 15,200."
+    },
+    {
+     "at": "2026-12-12T20:12",
+     "kind": "failed",
+     "body": "Cash dispensing failed for Ref 771829304561. Amount will be refunded automatically."
+    },
+    {
+     "at": "2026-12-13T09:00",
+     "kind": "reversal",
+     "body": "Rs 5000 credited to Ac xx7734 on 13/12/26 as refund for ATM txn 771829304561. Bal Rs 20,200."
+    }
+   ]
+  },
+  {
+   "bank": "PNB",
+   "channel": "card_online",
+   "failed": true,
+   "amount": 2100,
+   "ref": "665544332211",
+   "date": "2026-12-15",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-15T12:30",
+     "kind": "debit",
+     "body": "Rs.2100.00 deducted from A/c 1234xxxx5678 on 15-12-2026 for AMZN PAYMENT. Ref: 665544332211. Available Bal: Rs.4,500.00"
+    }
+   ]
+  },
+  {
+   "bank": "HDFC",
+   "channel": "upi_unknown",
+   "failed": true,
+   "amount": 750,
+   "ref": "400998877665",
+   "date": "2026-12-16",
+   "reversed_on": "2026-12-18",
+   "messages": [
+    {
+     "at": "2026-12-16T19:45",
+     "kind": "debit",
+     "body": "Rs 750.00 debited from a/c XX9982 on 16-Dec-26 at 19:45 hrs via UPI. Ref: 400998877665. Avl Bal: Rs 10,100.00."
+    },
+    {
+     "at": "2026-12-16T19:46",
+     "kind": "failed",
+     "body": "Transaction declined by beneficiary bank for Ref 400998877665."
+    },
+    {
+     "at": "2026-12-18T10:00",
+     "kind": "reversal",
+     "body": "Rs 750.00 credited to a/c XX9982 on 18-Dec-26 towards reversal of failed txn ref 400998877665. Avl Bal: Rs 10,850.00."
+    }
+   ]
+  },
+  {
+   "bank": "SBI",
+   "channel": "upi_p2p",
+   "failed": false,
+   "amount": 2000,
+   "ref": "882112233445",
+   "date": "2026-12-03",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-03T11:20",
+     "kind": "debit",
+     "body": "INR 2000.00 dr from ac xxxxx4421 to 99887XXXXX on 03/12/26 11:20. Ref:882112233445. Bal: INR 25,000.00"
+    }
+   ]
+  },
+  {
+   "bank": "ICICI",
+   "channel": "card_pos",
+   "failed": false,
+   "amount": 850,
+   "ref": "339988776655",
+   "date": "2026-12-09",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-09T13:15",
+     "kind": "debit",
+     "body": "Debited Rs.850.00 from A/c x8821 for POS txn at STARBUCKS MUMBAI on 09-Dec-2026. Ref No: 339988776655. Balance: Rs.12,000.00"
+    }
+   ]
+  },
+  {
+   "bank": "Axis",
+   "channel": "imps",
+   "failed": false,
+   "amount": 15000,
+   "ref": "556112233445",
+   "date": "2026-12-14",
+   "reversed_on": null,
+   "messages": [
+    {
+     "at": "2026-12-14T10:00",
+     "kind": "debit",
+     "body": "A/c X1029 is debited with INR 15,000.00 on 14-Dec-26 thru IMPS to Vendor Solutions Ltd. Ref: 556112233445. Bal: INR 80,000.00"
+    }
+   ]
+  }
+ ],
+ "noise": [
+  {
+   "bank": "HDFC",
+   "at": "2026-12-02T10:14",
+   "body": "Dear Customer, your OTP for online transaction is 458921. Do not share with anyone. HDFC Bank."
+  },
+  {
+   "bank": "SBI",
+   "at": "2026-12-05T09:00",
+   "body": "Pre-approved Personal Loan of Rs 5 Lakhs available for you. Reply Y to know more. SBI"
+  },
+  {
+   "bank": "ICICI",
+   "at": "2026-12-07T08:30",
+   "body": "NACH mandate registered successfully for Policy No P123456. Debit of Rs 5000 will happen monthly. ICICI Bank."
+  },
+  {
+   "bank": "Kotak",
+   "at": "2026-12-10T15:20",
+   "body": "Rs 200.00 credited to your Ac xx7734 on 10/12/26 as refund from MMYTRAVELS. Bal Rs 15,400."
+  },
+  {
+   "bank": "PNB",
+   "at": "2026-12-15T18:00",
+   "body": "Alert: Your balance is Rs 4,500.00 as on 15-12-2026. Please maintain min bal to avoid charges. PNB"
+  }
+ ]
+}
