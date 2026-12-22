@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { admit, bankForSender, looksSecret, parseAliases } from "../skill/owed/lib/intake.ts";
+import { admit, bankForSender, looksSecret } from "../skill/owed/lib/intake.ts";
 import { redact } from "../skill/owed/lib/redact.ts";
 import { parseWithFallback } from "../skill/owed/lib/fallback.ts";
 import { parseSms } from "../skill/owed/lib/parse.ts";
@@ -16,11 +16,6 @@ test("only exact bank sender IDs pass", () => {
 test("a personal message quoting a bank is dropped by sender", () => {
   const r = admit([sms("HDFC Bank: Rs.500 debited", "2026-12-12", "+919876543210")]);
   assert.deepEqual([r.admitted.length, r.dropped.sender], [0, 1]);
-});
-
-test("numeric senders work only through an explicit alias", () => {
-  assert.equal(bankForSender("+15550001", parseAliases("15550001=HDFCBK")), "HDFC");
-  assert.equal(bankForSender("+15550002", parseAliases("15550001=HDFCBK")), null);
 });
 
 test("OTPs and loose codes are dropped", () => {

@@ -18,15 +18,8 @@ export const SENDERS: Record<Bank, string[]> = {
 
 const HEADER = /^(?:[A-Z]{2}-)?([A-Z]{6})(?:-[STPG])?$/;
 
-/** Emulators may only accept numeric senders, so demos can map them: "5550001=HDFCBK,5550002=SBIUPI". */
-export function parseAliases(spec: string | undefined): Map<string, string> {
-  return new Map((spec ?? "").split(",").map((p) => p.trim().split("=")).filter((p) => p.length === 2)
-    .map(([from, to]) => [from!.replace(/\D/g, ""), to!.toUpperCase()]));
-}
-
-export function bankForSender(address: string | null | undefined, aliases: Map<string, string> = new Map()): Bank | null {
-  const raw = (address ?? "").trim().toUpperCase();
-  const header = aliases.get(raw.replace(/\D/g, "")) ?? HEADER.exec(raw)?.[1];
+export function bankForSender(address: string | null | undefined): Bank | null {
+  const header = HEADER.exec((address ?? "").trim().toUpperCase())?.[1];
   if (!header) return null;
   return (Object.keys(SENDERS) as Bank[]).find((b) => SENDERS[b].includes(header)) ?? null;
 }
@@ -56,10 +49,10 @@ export interface Admitted { bank: Bank; sms: RawSms }
 export interface IntakeResult { admitted: Admitted[]; dropped: { sender: number; secret: number } }
 
 /** Returns only bank messages with no secrets, plus drop counts that are safe to log. */
-export function admit(messages: RawSms[], aliases?: Map<string, string>): IntakeResult {
+export function admit(messages: RawSms[]): IntakeResult {
   const out: IntakeResult = { admitted: [], dropped: { sender: 0, secret: 0 } };
   for (const sms of messages) {
-    const bank = bankForSender(sms.address, aliases);
+    const bank = bankForSender(sms.address);
     if (!bank) out.dropped.sender++;
     else if (looksSecret(sms.body ?? "")) out.dropped.secret++;
     else out.admitted.push({ bank, sms });
