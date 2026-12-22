@@ -31,11 +31,11 @@ export function findDate(body: string): string | null {
   return null;
 }
 
-/** UPI reference or RRN: 12 digits. A labelled 6 to 16 digit number also counts. */
+/** UPI reference or RRN: 12 digits. A labelled 6 to 16 digit number also counts. Phone numbers with a 91 prefix do not. */
 export function findRef(body: string): string | null {
   const labelled = /(?:ref(?:erence)?|rrn|utr|txn\s*id|transaction\s*(?:id|number))\s*(?:no|number|id)?\s*[.:#-]*\s*(?:is\s+)?(\d{6,16})(?!\d)/i.exec(body);
   if (labelled) return labelled[1]!;
-  return /(?:upi|imps|p2a|p2m)\s*[-/:]?\s*(\d{12})(?!\d)/i.exec(body)?.[1] ?? /(?<!\d)(\d{12})(?!\d)/.exec(body)?.[1] ?? null;
+  return /(?:upi|imps|p2a|p2m)\s*[-/:]?\s*(\d{12})(?!\d)/i.exec(body)?.[1] ?? /(?<![\d+])(?!91[6-9]\d{9})(\d{12})(?!\d)/.exec(body)?.[1] ?? null;
 }
 
 const VPA = /(?<![\w.-])([\w.-]{2,})@([a-z][a-z0-9]{1,})(?![\w.])/i;

@@ -49,11 +49,12 @@ async function main(argv: string[]): Promise<string> {
     if (command === "scan") {
       const key = openRouterKey();
       const summary = await scan(ledger, searchNode(config.node), Date.now(), key && config.model ? openRouter(key, config.model) : null);
-      console.error(JSON.stringify(summary));
+      // Quiet by default: an automation would deliver anything on stderr to the chat.
+      if (process.env.OWED_VERBOSE) console.error(JSON.stringify(summary));
       return alerts(ledger.refresh(date), ledger.changes) ?? "NO_REPLY";
     }
     const cases = ledger.refresh(date);
-    if (command === "board") return board(cases, ledger.recoveredPaise(), date, Boolean(clock));
+    if (command === "board") return board(cases, ledger.recoveredPaise(), date, Boolean(clock), Number(ledger.getMeta("last_scan")) || null);
 
     const found: LedgerCase | undefined = cases.find((c) => c.id === Number(arg));
     if (!found) throw new Error(`No case ${arg}`);

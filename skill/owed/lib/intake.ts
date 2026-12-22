@@ -12,7 +12,7 @@ export const SENDERS: Record<Bank, string[]> = {
   SBI: ["SBIINB", "SBIUPI", "SBIPSG", "ATMSBI", "CBSSBI", "SBIBNK", "SBICRD"],
   ICICI: ["ICICIB", "ICICIT", "ICICBK"],
   AXIS: ["AXISBK", "AXISBN"],
-  KOTAK: ["KOTAKB", "KOTAKM"],
+  KOTAK: ["KOTAKB", "KOTAKD", "KOTAKM"],
   PNB: ["PNBSMS", "PNBBNK"],
 };
 

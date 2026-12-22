@@ -53,5 +53,6 @@ export async function scan(ledger: Ledger, search: Search, now: number, complete
   sum.added = ledger.addTxns(txns);
   for (const id of handled) ledger.markHandled(id);
   if (newest) ledger.setMeta("cursor", String(newest));
+  ledger.setMeta("last_scan", String(now));
   return sum;
 }
