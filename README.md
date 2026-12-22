@@ -112,7 +112,16 @@ To try it without real messages, use the emulator and [`demo/`](demo/README.md).
 
 ## Does it work?
 
-RESULTS_TABLE
+Compensation exactly right, to the rupee, on synthetic messages:
+
+| | Exactly right |
+|---|---|
+| Owed, first try on two unseen sets written by other models | 13/14, no false cases |
+| Owed, on our own 61 messages, also used to tune it | 13/13 |
+| Plain OpenClaw, same model, same 61 messages, 4 runs | 0 to 4 of 13 |
+| Plain OpenClaw, also told the RBI rule, 2 runs | 4 and 5 of 13 |
+
+An earlier version scored 7 of 10 on its first two unseen sets. We fixed what they exposed before the 13/14 test.
 
 Full results and limits: [`eval/results.md`](eval/results.md).
 
