@@ -7,7 +7,8 @@ The demo runs on the Android emulator with invented messages. `inject.ts` refuse
 1. Start the gateway and the emulator, then run `adb -s emulator-5554 reverse tcp:18789 tcp:18789`.
 2. `openclaw nodes status` should show the emulator as connected.
 3. Open the bot's chat in Telegram.
-4. Run each step below once first. The first bot reply after a start is the slowest.
+4. Send `board` once. The first bot reply after a start is the slowest.
+5. For a rehearsal or a retake, add a take number from 2 to 9, such as `node demo/inject.ts fail 2` and `node demo/inject.ts refund 2`. Each take opens a new case. Close the old one with `they paid case N`.
 
 ## The clip
 
@@ -24,4 +25,4 @@ The demo runs on the Android emulator with invented messages. `inject.ts` refuse
 
 ## Moving the clock
 
-To show days passing, add `"now": "2026-12-28"` to `~/.openclaw/owed/config.json`. The board then says it is using a demo date. Remove the line afterwards. Say so in the video if you use it.
+To show days passing, add `"now": "2026-12-28"` to `~/.openclaw/owed/config.json`. The board then says it is using a demo clock. Remove the line afterwards. Say so in the video if you use it.
