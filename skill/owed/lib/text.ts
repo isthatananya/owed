@@ -44,7 +44,7 @@ function notes(c: LedgerCase): string[] {
   return out;
 }
 
-export function board(cases: LedgerCase[], recoveredPaise: number, today: string, demo: boolean, lastScan: number | null = null): string {
+export function board(cases: LedgerCase[], recoveredPaise: number, today: string, demo: boolean, lastScan: number | null = null, fromFile = false): string {
   const active = cases.filter(isActive);
   const owed = active.reduce((n, c) => n + (c.claim?.outstandingPaise ?? 0), 0);
   const lines = [`Owed board, ${day(today)}${demo ? " (demo clock)" : ""}`, active.length ? `${active.length} open, Rs ${rupees(owed)} owed so far` : "Nothing open. No bank owes you money that Owed can see."];
@@ -52,7 +52,8 @@ export function board(cases: LedgerCase[], recoveredPaise: number, today: string
   if (recoveredPaise) lines.push("", `Recovered so far: Rs ${rupees(recoveredPaise)}`);
   if (active.some((c) => (c.claim?.outstandingPaise ?? 0) > 0)) lines.push("", 'Say "draft case N" for the complaint.');
   const checked = lastScan && new Date(lastScan).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  lines.push("", checked ? `Phone last read: ${checked}` : "The phone has not been read yet.");
+  if (fromFile) lines.push("", `Demo: made-up SMS from a file, not a phone. ${checked ? `Last read: ${checked}` : "Not read yet."}`);
+  else lines.push("", checked ? `Phone last read: ${checked}` : "The phone has not been read yet.");
   return lines.join("\n");
 }
 

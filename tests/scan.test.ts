@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Ledger } from "../skill/owed/lib/ledger.ts";
-import { readMessages } from "../skill/owed/lib/openclaw.ts";
+import { readMessages, searchFile } from "../skill/owed/lib/openclaw.ts";
 import { loadRules } from "../skill/owed/lib/rules.ts";
 import { scan, type SearchParams } from "../skill/owed/lib/scan.ts";
 import { alerts, board, draft, showCase } from "../skill/owed/lib/text.ts";
@@ -33,6 +36,25 @@ test("the whole story: stuck, late, back, still owed", async () => {
   assert.equal(alerts(l.refresh("2026-12-05"), l.changes), null);
   assert.match(board(l.refresh("2026-12-05"), 0, "2026-12-05", true), /^Owed board, 5 Dec 2026 \(demo clock\)\n1 open, Rs 200 owed so far/);
   l.close();
+});
+
+test("the demo file gives the same result as a phone, and the board says it is a file", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "owed-"));
+  const path = join(dir, "sms.json");
+  try {
+    const inbox = [DEBIT, FAILED, BACK, msg("9", "123456 is your OTP", "2026-12-01")];
+    writeFileSync(path, JSON.stringify(inbox));
+    const a = fresh(), b = fresh();
+    const now = at("2026-12-05");
+    assert.deepEqual(await scan(a, searchFile(path), now, null), await scan(b, phone(inbox), now, null));
+    assert.equal(alerts(a.refresh("2026-12-05"), a.changes), alerts(b.refresh("2026-12-05"), b.changes));
+    const text = board(a.refresh("2026-12-05"), 0, "2026-12-05", false, now, true);
+    assert.match(text, /Demo: made-up SMS from a file, not a phone\./);
+    assert.doesNotMatch(text, /Phone last read/);
+    writeFileSync(path, "not json");
+    await assert.rejects(searchFile(path)({ startTime: 0, limit: 1, offset: 0 }), /^Error: Reading the demo SMS file failed$/);
+    a.close(); b.close();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("paging reads everything; the cursor moves on with a day of overlap", async () => {

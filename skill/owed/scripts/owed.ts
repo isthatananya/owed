@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { today } from "../lib/dates.ts";
 import { Ledger, type LedgerCase } from "../lib/ledger.ts";
-import { openRouter, searchNode, sendToChat } from "../lib/openclaw.ts";
+import { openRouter, searchFile, searchNode, sendToChat } from "../lib/openclaw.ts";
 import { loadRules } from "../lib/rules.ts";
 import { scan } from "../lib/scan.ts";
 import { alerts, board, draft, rupees, showCase } from "../lib/text.ts";
@@ -16,6 +16,8 @@ interface Config {
   /** Telegram chat id for drafts. */
   chat: string;
   model?: string;
+  /** Demo only: read messages from this JSON file and leave the phone alone. The board says so. */
+  smsFile?: string;
   /** Demo clock. OWED_NOW wins over it. */
   now?: string;
 }
@@ -43,18 +45,19 @@ async function main(argv: string[]): Promise<string> {
   const clock = process.env.OWED_NOW || config.now;
   const date = today({ OWED_NOW: clock });
   const book = loadRules();
-  // One ledger per phone, so test messages never mix with real ones.
-  const ledger = new Ledger(join(home, `ledger-${config.node.replace(/\W/g, "").slice(0, 12)}.sqlite`), book);
+  // One ledger per phone, and one for the demo file, so test messages never mix with real ones.
+  const source = config.smsFile ? "demo-file" : config.node.replace(/\W/g, "").slice(0, 12);
+  const ledger = new Ledger(join(home, `ledger-${source}.sqlite`), book);
   try {
     if (command === "scan") {
       const key = openRouterKey();
-      const summary = await scan(ledger, searchNode(config.node), Date.now(), key && config.model ? openRouter(key, config.model) : null);
+      const summary = await scan(ledger, config.smsFile ? searchFile(config.smsFile) : searchNode(config.node), Date.now(), key && config.model ? openRouter(key, config.model) : null);
       // Quiet by default: an automation would deliver anything on stderr to the chat.
       if (process.env.OWED_VERBOSE) console.error(JSON.stringify(summary));
       return alerts(ledger.refresh(date), ledger.changes) ?? "NO_REPLY";
     }
     const cases = ledger.refresh(date);
-    if (command === "board") return board(cases, ledger.recoveredPaise(), date, Boolean(clock), Number(ledger.getMeta("last_scan")) || null);
+    if (command === "board") return board(cases, ledger.recoveredPaise(), date, Boolean(clock), Number(ledger.getMeta("last_scan")) || null, Boolean(config.smsFile));
 
     const found: LedgerCase | undefined = cases.find((c) => c.id === Number(arg));
     if (!found) throw new Error(`No case ${arg}`);

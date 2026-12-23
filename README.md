@@ -108,7 +108,9 @@ OWED_VERBOSE=1 node skill/owed/scripts/owed.ts scan
 
 The first scan looks back 90 days. Then run the two `openclaw automations create` commands that step 2 printed.
 
-To try it without real messages, use the emulator and [`demo/`](demo/README.md).
+To try it without real messages, use an emulator or a file of made-up messages: see [`demo/`](demo/README.md).
+
+**About the demo video:** the SMS step is fed from a file, not read from a phone, because our PC could not run the emulator smoothly while recording. The gateway, the model and Telegram are real. Reading SMS through `sms.search` was tested separately on an Android emulator.
 
 ## Does it work?
 

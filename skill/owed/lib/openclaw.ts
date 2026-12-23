@@ -57,6 +57,14 @@ export function readMessages(stdout: string): RawSms[] {
 export const searchNode = (node: string): Search => async (params) =>
   readMessages(await openclaw("Reading SMS", ["nodes", "invoke", "--node", node, "--command", "sms.search", "--params", JSON.stringify({ ...params, type: 1 }), "--invoke-timeout", "60000", "--timeout", "90000", "--json"]));
 
+/** Demo only: reads made-up messages from a JSON file, newest first, the way sms.search returns them. */
+export const searchFile = (path: string): Search => async ({ startTime, limit, offset }) => {
+  let all: RawSms[];
+  try { all = JSON.parse(readFileSync(path, "utf8")) as RawSms[]; } catch { throw new Error("Reading the demo SMS file failed"); }
+  if (!Array.isArray(all)) throw new Error("The demo SMS file must hold a list");
+  return all.filter((m) => m.date >= startTime).sort((a, b) => b.date - a.date).slice(offset, offset + limit);
+};
+
 /** The bot token OpenClaw already holds: a file, a plain setting, or the environment. */
 function botToken(): string {
   const state = process.env.OPENCLAW_STATE_DIR ?? join(homedir(), ".openclaw");
